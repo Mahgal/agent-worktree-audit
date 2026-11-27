@@ -1,0 +1,10 @@
+agent-worktree-audit  4 worktree(s)
+Worktree               Branch               Dirty
+--------------------------------------------------------------
+repo                   main                 clean
+repo-agent-a           agent/fix-auth       2 file(s)
+repo-agent-b           agent/add-tests      2 file(s)
+repo-agent-c           agent/docs           clean
+
+CONFLICT RISK: same file modified in multiple worktrees:
+  src/auth.py  <- repo-agent-a, repo-agent-b
