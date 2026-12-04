@@ -35,3 +35,19 @@ def test_demo_exit_code_is_one():
 
 def test_missing_repo_exit_code():
     assert main(["--repo", "/nonexistent-xyz"]) == 2
+
+def test_parse_prunable_and_locked():
+    txt = ("worktree /repo\nbranch refs/heads/main\n\n"
+           "worktree /gone\nbranch refs/heads/agent/x\nprunable gitdir file points to non-existent location\n\n"
+           "worktree /held\nbranch refs/heads/agent/y\nlocked\n")
+    trees = parse_porcelain(txt)
+    assert trees[1].get("prunable") is True and trees[2].get("locked") is True
+
+def test_render_marks_prunable():
+    trees = [{"path": "/gone", "branch": "agent/x", "dirty": [], "prunable": True}]
+    text, _ = render(trees)
+    assert "prunable" in text
+
+def test_prunable_tree_excluded_from_conflicts():
+    trees = [{"path": "/a", "dirty": ["x.py"]}, {"path": "/gone", "dirty": [], "prunable": True}]
+    assert detect_conflicts(trees) == {}

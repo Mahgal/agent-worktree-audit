@@ -27,6 +27,8 @@ def parse_porcelain(text):
         elif key == "branch": cur["branch"] = val.replace("refs/heads/", "")
         elif key == "detached": cur["branch"] = "(detached)"
         elif key == "bare": cur["branch"] = "(bare)"
+        elif key == "locked": cur["locked"] = True
+        elif key == "prunable": cur["prunable"] = True
     if cur: trees.append(cur)
     for t in trees: t.setdefault("branch", "(unknown)")
     return trees
@@ -54,9 +56,11 @@ def render(trees):
              "-" * 62]
     for t in trees:
         dirty = t.get("dirty", [])
+        note = "%d file(s)" % len(dirty) if dirty else "clean"
+        if t.get("prunable"): note += "  [prunable: directory gone]"
+        if t.get("locked"): note += "  [locked]"
         lines.append("%-22s %-20s %s" % (Path(t["path"]).name or t["path"],
-                                         t["branch"],
-                                         "%d file(s)" % len(dirty) if dirty else "clean"))
+                                         t["branch"], note))
     if conflicts:
         lines.append("")
         lines.append("CONFLICT RISK: same file modified in multiple worktrees:")
